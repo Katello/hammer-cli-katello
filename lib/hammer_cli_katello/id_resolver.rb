@@ -6,6 +6,7 @@ module HammerCLIKatello
       :activation_key =>        [s_name(_("Activation key name to search by"))],
       :capsule =>               [s_name(_("Capsule name to search by"))],
       :content_view =>          [s_name(_("Content view name to search by"))],
+      :content_view_environment => [s_name(_("Content view environment label to search by"))],
       :content_view_component => [],
       :file_unit =>             [s_name(_("File name to search by")),
                                  s("content_view_version_id", _("Content View Version ID")),

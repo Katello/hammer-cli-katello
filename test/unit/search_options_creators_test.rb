@@ -46,6 +46,23 @@ describe HammerCLIKatello::SearchOptionsCreators do
     end
   end
 
+  describe '#create_content_view_environments_search_options' do
+    it 'uses label scoped search for --name' do
+      search_options = search_options_creators.create_content_view_environments_search_options(
+        'option_name' => 'Library/RHEL10-CV'
+      )
+      search_options['search'].must_equal 'label = "Library/RHEL10-CV"'
+    end
+
+    it 'passes organization_id when provided' do
+      search_options = search_options_creators.create_content_view_environments_search_options(
+        'option_name' => 'Library/RHEL10-CV',
+        'option_organization_id' => 3
+      )
+      search_options['organization_id'].must_equal 3
+    end
+  end
+
   describe '#create_content_view_versions_search_options(options)' do
     it 'handles a single value environment_id' do
       search_options_creators.create_content_view_versions_search_options(

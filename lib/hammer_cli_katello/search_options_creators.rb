@@ -67,6 +67,31 @@ module HammerCLIKatello
       search_options
     end
 
+    def create_content_view_environments_search_options(options, mode = nil)
+      name_key = HammerCLI.option_accessor_name('name')
+      names_key = HammerCLI.option_accessor_name('names')
+      scoped_name_key = HammerCLI.option_accessor_name('content_view_environment_name')
+
+      label = options[name_key] || options[scoped_name_key]
+      labels = options[names_key]
+
+      search_options = {}
+      if label && [:single, nil].include?(mode)
+        search_options['search'] = content_view_environment_label_search(label)
+      elsif labels && [:multi, nil].include?(mode)
+        search_options['search'] = labels.map { |value|
+          content_view_environment_label_search(value)
+        }.join(' or ')
+      end
+
+      org_id = options[HammerCLI.option_accessor_name('organization_id')]
+      if org_id.nil? && content_view_environment_organization_lookup?(options)
+        org_id = organization_id(scoped_options('organization', options, :single))
+      end
+      search_options['organization_id'] = org_id if org_id
+      search_options
+    end
+
     def create_lifecycle_environments_search_options(options, mode = nil)
       search_options = {}
       if mode != :multi
@@ -126,6 +151,25 @@ module HammerCLIKatello
         end
       end
       search_options
+    end
+
+    private
+
+    def content_view_environment_label_search(label)
+      %(label = "#{escape_scoped_search_value(label)}")
+    end
+
+    def escape_scoped_search_value(value)
+      value.to_s.gsub('"', '\"')
+    end
+
+    def content_view_environment_organization_lookup?(options)
+      %w[
+        organization_id organization_name organization_label organization_title
+        content_view_environment_name content_view_environment_names
+      ].any? do |name|
+        !options[HammerCLI.option_accessor_name(name)].nil?
+      end
     end
   end # module SearchOptionsCreators
 end # module HammerCLIKatello
