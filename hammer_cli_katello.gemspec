@@ -61,7 +61,7 @@ Gem::Specification.new do |gem|
   gem.name = 'hammer_cli_katello'
   gem.require_paths = ['lib']
   gem.version = HammerCLIKatello.version
-  gem.required_ruby_version = '>= 2.7', '< 4'
+  gem.required_ruby_version = '>= 3.0', '< 4'
 
   gem.add_development_dependency 'csv', '~> 3.2.8'
   gem.add_development_dependency 'ostruct', '~> 0.6.0'
