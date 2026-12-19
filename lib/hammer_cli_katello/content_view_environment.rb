@@ -27,6 +27,15 @@ module HammerCLIKatello
     class InfoCommand < HammerCLIKatello::InfoCommand
       action :show
 
+      option_family do
+        parent '--organization-id', 'ORGANIZATION_ID', _('Organization ID'),
+               attribute_name: :option_organization_id
+        child '--organization', 'ORGANIZATION_NAME', _('Organization name'),
+              attribute_name: :option_organization_name
+        child '--organization-label', 'ORGANIZATION_LABEL', _('Organization label'),
+              attribute_name: :option_organization_label
+      end
+
       output do
         field :id, _("Id")
         field :name, _("Name")

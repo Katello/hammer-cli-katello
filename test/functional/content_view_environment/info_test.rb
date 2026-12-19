@@ -1,8 +1,66 @@
 require_relative '../test_helper'
+require_relative '../organization/organization_helpers'
 
 describe 'content-view-environment info' do
+  include OrganizationHelpers
+
   before do
     @cmd = %w(content-view-environment info)
+  end
+
+  let(:show_response) do
+    {
+      'id' => 5,
+      'name' => 'Library',
+      'label' => 'Library/RHEL10-CV',
+      'default' => false,
+      'created_at' => '2026-07-31 12:42:31 UTC',
+      'updated_at' => '2026-07-31 13:55:57 UTC',
+      'organization' => {
+        'id' => 1,
+        'name' => 'RedHat',
+        'label' => 'RedHat'
+      },
+      'content_view' => {
+        'id' => 4,
+        'name' => 'RHEL10-CV',
+        'label' => 'RHEL10-CV',
+        'default' => false
+      },
+      'lifecycle_environment' => {
+        'id' => 1,
+        'name' => 'Library',
+        'label' => 'Library',
+        'library' => true
+      },
+      'environment' => {
+        'id' => 1,
+        'name' => 'Library',
+        'label' => 'Library',
+        'library' => true
+      },
+      'activation_keys' => [],
+      'activation_keys_count' => 0,
+      'hosts_count' => 0,
+      'hostgroups' => [],
+      'hostgroups_count' => 0
+    }
+  end
+
+  it 'shows content view environment info by label using --name' do
+    expect_organization_search('RedHat', 1)
+    api_expects(:content_view_environments, :index, 'Resolve by label') do |par|
+      par['search'] == 'label = "Library/RHEL10-CV"' && par['organization_id'] == 1
+    end.returns(index_response([{'id' => 5}]))
+
+    api_expects(:content_view_environments, :show, 'Get info') do |par|
+      par['id'] == 5
+    end.returns(show_response)
+
+    result = run_cmd(@cmd + %w(--name Library/RHEL10-CV --organization RedHat))
+    assert_match(/Label/, result.out)
+    assert_match(/Library\/RHEL10-CV/, result.out)
+    assert_equal 0, result.exit_code
   end
 
   it 'shows content view environment info by id' do
