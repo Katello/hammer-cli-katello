@@ -30,4 +30,25 @@ describe "get product info" do
       run_cmd(%w(product info --organization org1 --name product1)).exit_code
     )
   end
+  it "shows orphaned status in product info" do
+    ex = api_expects(:products, :show, 'Show a Product with orphaned') do |par|
+      par['id'] == 250
+    end
+    ex.returns(
+      'id' => 250,
+      'name' => 'RHEL ELS',
+      'label' => 'RHEL_ELS',
+      'description' => nil,
+      'organization' => { 'name' => 'RedHat' },
+      'orphaned' => true,
+      'readonly' => false,
+      'permissions' => { 'deletable' => true },
+      'product_content' => []
+    )
+
+    result = run_cmd(%w(product info --id 250))
+    assert_equal 0, result.exit_code
+    assert_match(/Orphaned/, result.out)
+    assert_match(/\byes\b|\btrue\b/i, result.out)
+  end
 end

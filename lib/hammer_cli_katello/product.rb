@@ -11,7 +11,7 @@ module HammerCLIKatello
         from :organization do
           field :name, _("Organization")
         end
-
+        field :orphaned, _("Orphaned"), Fields::Boolean
         field :repository_count, _("Repositories")
         field :sync_state, _("Sync State")
       end
@@ -51,7 +51,7 @@ module HammerCLIKatello
         from :organization do
           field :name, _("Organization")
         end
-
+        field :orphaned, _("Orphaned"), Fields::Boolean
         field :readonly, _("Readonly")
 
         from :permissions do
